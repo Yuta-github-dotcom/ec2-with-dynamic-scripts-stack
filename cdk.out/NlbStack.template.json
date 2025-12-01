@@ -1,0 +1,150 @@
+{
+ "Resources": {
+  "AppNlb9CC9CC2C": {
+   "Type": "AWS::ElasticLoadBalancingV2::LoadBalancer",
+   "Properties": {
+    "LoadBalancerAttributes": [
+     {
+      "Key": "deletion_protection.enabled",
+      "Value": "false"
+     },
+     {
+      "Key": "load_balancing.cross_zone.enabled",
+      "Value": "true"
+     }
+    ],
+    "Scheme": "internet-facing",
+    "Subnets": [
+     {
+      "Fn::ImportValue": "NetworkStack:ExportsOutputRefAppVpcpublicSubnet1Subnet8772DAEA6033B5DA"
+     },
+     {
+      "Fn::ImportValue": "NetworkStack:ExportsOutputRefAppVpcpublicSubnet2SubnetE41E6C0A7CD6FD27"
+     }
+    ],
+    "Type": "network"
+   },
+   "Metadata": {
+    "aws:cdk:path": "NlbStack/AppNlb/Resource"
+   }
+  },
+  "AppNlbTcp443Listener58C288CA": {
+   "Type": "AWS::ElasticLoadBalancingV2::Listener",
+   "Properties": {
+    "DefaultActions": [
+     {
+      "TargetGroupArn": {
+       "Ref": "AppTgBEDAABDD"
+      },
+      "Type": "forward"
+     }
+    ],
+    "LoadBalancerArn": {
+     "Ref": "AppNlb9CC9CC2C"
+    },
+    "Port": 443,
+    "Protocol": "TCP"
+   },
+   "Metadata": {
+    "aws:cdk:path": "NlbStack/AppNlb/Tcp443Listener/Resource"
+   }
+  },
+  "AppTgBEDAABDD": {
+   "Type": "AWS::ElasticLoadBalancingV2::TargetGroup",
+   "Properties": {
+    "HealthCheckPort": "443",
+    "HealthCheckProtocol": "TCP",
+    "HealthyThresholdCount": 3,
+    "Port": 443,
+    "Protocol": "TCP",
+    "TargetType": "instance",
+    "Targets": [
+     {
+      "Id": {
+       "Fn::ImportValue": "Ec2Stack:ExportsOutputRefAppEc2D23E97CACD8A5CF2"
+      }
+     }
+    ],
+    "UnhealthyThresholdCount": 3,
+    "VpcId": {
+     "Fn::ImportValue": "NetworkStack:ExportsOutputRefAppVpc80F1F7F93D0AA00C"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NlbStack/AppTg/Resource"
+   }
+  },
+  "NlbDnsParam7EE3DDF6": {
+   "Type": "AWS::SSM::Parameter",
+   "Properties": {
+    "Name": "/app/nlb/dns",
+    "Type": "String",
+    "Value": {
+     "Fn::GetAtt": [
+      "AppNlb9CC9CC2C",
+      "DNSName"
+     ]
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "NlbStack/NlbDnsParam/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/02OMQ+CMBCFfwsdTalCdHHUwcUQo8bFGHPASQqlJb0CA+l/N4IYp7t777u8F4s42ohVAD2FWV6FSqZiuDjIKg49PQdUQE5mykCeggKdSV10sRgSdL2x1dFAvht1tHe2YJwt2IPvX/rf4DMsyaGewAn6CjNwBVugO1jTNh/77/ScqP4Us1IXJ7BQo0N7H1gz7wnUyLZjBRqpG6h2UvwY9vvy3nNtchQlLbt4LaJIREFJUoa21U7WKM7TfAMwGnfnHAEAAA=="
+   },
+   "Metadata": {
+    "aws:cdk:path": "NlbStack/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "ExportsOutputFnGetAttAppNlb9CC9CC2CDNSNameB33DFA28": {
+   "Value": {
+    "Fn::GetAtt": [
+     "AppNlb9CC9CC2C",
+     "DNSName"
+    ]
+   },
+   "Export": {
+    "Name": "NlbStack:ExportsOutputFnGetAttAppNlb9CC9CC2CDNSNameB33DFA28"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

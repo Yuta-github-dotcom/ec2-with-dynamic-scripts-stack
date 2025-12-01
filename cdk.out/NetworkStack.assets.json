@@ -1,0 +1,36 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "7fa1e366ee8a9ded01fc355f704cff92bfd179574e6f9cfee800a3541df1b200": {
+      "displayName": "NetworkStack/Custom::VpcRestrictDefaultSGCustomResourceProvider Code",
+      "source": {
+        "path": "asset.7fa1e366ee8a9ded01fc355f704cff92bfd179574e6f9cfee800a3541df1b200",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "590184006612-ap-northeast-1-1d65ae48": {
+          "bucketName": "cdk-hnb659fds-assets-590184006612-ap-northeast-1",
+          "objectKey": "7fa1e366ee8a9ded01fc355f704cff92bfd179574e6f9cfee800a3541df1b200.zip",
+          "region": "ap-northeast-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::590184006612:role/cdk-hnb659fds-file-publishing-role-590184006612-ap-northeast-1"
+        }
+      }
+    },
+    "3e7b4eaad67da0adfffbc5828551d0b5fd8d69057ef1734148090a877c5aaf41": {
+      "displayName": "NetworkStack Template",
+      "source": {
+        "path": "NetworkStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "590184006612-ap-northeast-1-117a9f7e": {
+          "bucketName": "cdk-hnb659fds-assets-590184006612-ap-northeast-1",
+          "objectKey": "3e7b4eaad67da0adfffbc5828551d0b5fd8d69057ef1734148090a877c5aaf41.json",
+          "region": "ap-northeast-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::590184006612:role/cdk-hnb659fds-file-publishing-role-590184006612-ap-northeast-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

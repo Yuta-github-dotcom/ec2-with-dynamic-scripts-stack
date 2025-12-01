@@ -1,0 +1,164 @@
+{
+ "Resources": {
+  "AlertTopic2720D535": {
+   "Type": "AWS::SNS::Topic",
+   "Properties": {
+    "DisplayName": "CloudWatch Alerts"
+   },
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/AlertTopic/Resource"
+   }
+  },
+  "AlertTopicyouexamplecom276EE535": {
+   "Type": "AWS::SNS::Subscription",
+   "Properties": {
+    "Endpoint": "you@example.com",
+    "Protocol": "email",
+    "TopicArn": {
+     "Ref": "AlertTopic2720D535"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/AlertTopic/you@example.com/Resource"
+   }
+  },
+  "RdsPortAlarm274C1A2A": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "AlarmActions": [
+     {
+      "Ref": "AlertTopic2720D535"
+     }
+    ],
+    "AlarmDescription": "RDS 5432 connectivity degraded",
+    "ComparisonOperator": "LessThanThreshold",
+    "Dimensions": [
+     {
+      "Name": "Host",
+      "Value": {
+       "Fn::ImportValue": "RdsStack:ExportsOutputFnGetAttPostgresRds5E6C0DC7EndpointAddress65C7273E"
+      }
+     },
+     {
+      "Name": "Port",
+      "Value": "5432"
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "PortStatus",
+    "Namespace": "Custom/PortCheck",
+    "Period": 300,
+    "Statistic": "Average",
+    "Threshold": 0.5
+   },
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/RdsPortAlarm/Resource"
+   }
+  },
+  "Nlb443Alarm42B9D61B": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "AlarmActions": [
+     {
+      "Ref": "AlertTopic2720D535"
+     }
+    ],
+    "AlarmDescription": "NLB 443 connectivity degraded",
+    "ComparisonOperator": "LessThanThreshold",
+    "Dimensions": [
+     {
+      "Name": "Host",
+      "Value": {
+       "Fn::ImportValue": "NlbStack:ExportsOutputFnGetAttAppNlb9CC9CC2CDNSNameB33DFA28"
+      }
+     },
+     {
+      "Name": "Port",
+      "Value": "443"
+     }
+    ],
+    "EvaluationPeriods": 1,
+    "MetricName": "PortStatus",
+    "Namespace": "Custom/PortCheck",
+    "Period": 300,
+    "Statistic": "Average",
+    "Threshold": 0.5
+   },
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/Nlb443Alarm/Resource"
+   }
+  },
+  "Ec2CpuHighB3285C29": {
+   "Type": "AWS::CloudWatch::Alarm",
+   "Properties": {
+    "AlarmActions": [
+     {
+      "Ref": "AlertTopic2720D535"
+     }
+    ],
+    "AlarmDescription": "EC2 CPUUtilization high",
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+    "Dimensions": [
+     {
+      "Name": "InstanceId",
+      "Value": {
+       "Fn::ImportValue": "Ec2Stack:ExportsOutputRefAppEc2D23E97CACD8A5CF2"
+      }
+     }
+    ],
+    "EvaluationPeriods": 3,
+    "MetricName": "CPUUtilization",
+    "Namespace": "AWS/EC2",
+    "Period": 300,
+    "Statistic": "Average",
+    "Threshold": 80
+   },
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/Ec2CpuHigh/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/+2Rz07DMAyHn4UcURboBJfdBhz5MxgSh2pCXuKt3tI4StJVU9R3R+06tAOPwMnK55/tT8pUTYt7dXsFbZxos59YWqu8TKD3Etr4naOLKn+yJ11mYSh6C8dXqFHMxLXoVvJx44auXDbrqAP5ROzKLFIPh5AU6Ixncml8+sCJNVsxE1gDWSHFhmzCsGBL+jimLtEXpeoFY4QtPrA5JwyCecaUMLw32FwaXbp0UltuTAtJVyrPLYS6zKLGFHq/LFoIjtw2nsalSFXAWLE1Z/kD2Ab6TQsMxCaOXHPtIVBk9+YxQOIwNqA/8YS/AuPiLMCY4fxcn3CZu1XP/13+cBn+ccBd10nHBtUu3hymd6ooVHG1i0ST0LhENaqPU/0Be/t1I8sCAAA="
+   },
+   "Metadata": {
+    "aws:cdk:path": "MonitoringStack/CDKMetadata/Default"
+   }
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

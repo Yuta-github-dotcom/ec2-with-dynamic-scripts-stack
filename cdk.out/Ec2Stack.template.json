@@ -1,0 +1,225 @@
+{
+ "Resources": {
+  "Ec2SgF43886FE": {
+   "Type": "AWS::EC2::SecurityGroup",
+   "Properties": {
+    "GroupDescription": "SG for EC2 in private subnets",
+    "SecurityGroupEgress": [
+     {
+      "CidrIp": "0.0.0.0/0",
+      "Description": "Allow all outbound traffic by default",
+      "IpProtocol": "-1"
+     }
+    ],
+    "SecurityGroupIngress": [
+     {
+      "CidrIp": {
+       "Fn::ImportValue": "NetworkStack:ExportsOutputFnGetAttAppVpc80F1F7F9CidrBlockDFD56ADE"
+      },
+      "Description": "Allow 443 from NLB",
+      "FromPort": 443,
+      "IpProtocol": "tcp",
+      "ToPort": 443
+     }
+    ],
+    "VpcId": {
+     "Fn::ImportValue": "NetworkStack:ExportsOutputRefAppVpc80F1F7F93D0AA00C"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "Ec2Stack/Ec2Sg/Resource"
+   }
+  },
+  "Ec2Role2FD9A272": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "ec2.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "Description": "Role for EC2 to send CloudWatch metrics and read S3/SSM",
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/CloudWatchAgentServerPolicy"
+       ]
+      ]
+     },
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/AmazonS3ReadOnlyAccess"
+       ]
+      ]
+     },
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/AmazonSSMReadOnlyAccess"
+       ]
+      ]
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "Ec2Stack/Ec2Role/Resource"
+   }
+  },
+  "AppEc2InstanceProfile1D2A755B": {
+   "Type": "AWS::IAM::InstanceProfile",
+   "Properties": {
+    "Roles": [
+     {
+      "Ref": "Ec2Role2FD9A272"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "Ec2Stack/AppEc2/InstanceProfile"
+   }
+  },
+  "AppEc2D23E97CA": {
+   "Type": "AWS::EC2::Instance",
+   "Properties": {
+    "AvailabilityZone": "ap-northeast-1a",
+    "IamInstanceProfile": {
+     "Ref": "AppEc2InstanceProfile1D2A755B"
+    },
+    "ImageId": {
+     "Ref": "SsmParameterValueawsserviceamiamazonlinuxlatestal2023amikernel61x8664C96584B6F00A464EAD1953AFF4B05118Parameter"
+    },
+    "InstanceType": "t3.micro",
+    "Monitoring": true,
+    "SecurityGroupIds": [
+     {
+      "Fn::GetAtt": [
+       "Ec2SgF43886FE",
+       "GroupId"
+      ]
+     }
+    ],
+    "SubnetId": {
+     "Fn::ImportValue": "NetworkStack:ExportsOutputRefAppVpcprivateSubnet1Subnet8CF47DFB43A8E9EA"
+    },
+    "Tags": [
+     {
+      "Key": "Name",
+      "Value": "Ec2Stack/AppEc2"
+     }
+    ],
+    "UserData": {
+     "Fn::Base64": {
+      "Fn::Join": [
+       "",
+       [
+        "#!/bin/bash\nyum install -y awscli jq\nmkdir -p /opt/monitor /opt/scripts\ncat << 'EOF' > /opt/monitor/rds_port_check.sh\n#!/bin/bash\nNAMESPACE=\"Custom/PortCheck\"\nMETRIC_NAME=\"PortStatus\"\nRDS_HOST=$(aws ssm get-parameter --name /app/rds/endpoint --query \"Parameter.Value\" --output text)\nPORT=5432\ntimeout 5 bash -c \"</dev/tcp/$RDS_HOST/$PORT\" &>/dev/null\nif [ $? -eq 0 ]; then STATUS=1; else STATUS=0; fi\naws cloudwatch put-metric-data --namespace \"$NAMESPACE\" --metric-name \"$METRIC_NAME\" --value \"$STATUS\" --dimensions Host=$RDS_HOST,Port=$PORT\necho \"RDS 5432 check: $STATUS\"\nEOF\nchmod +x /opt/monitor/rds_port_check.sh\n(crontab -l 2>/dev/null; echo \"*/5 * * * * /opt/monitor/rds_port_check.sh\") | crontab -\ncat << 'EOF' > /opt/monitor/nlb_port_check.sh\n#!/bin/bash\nNAMESPACE=\"Custom/PortCheck\"\nMETRIC_NAME=\"PortStatus\"\nNLB_HOST=$(aws ssm get-parameter --name /app/nlb/dns --query \"Parameter.Value\" --output text)\nPORT=443\ntimeout 5 bash -c \"</dev/tcp/$NLB_HOST/$PORT\" &>/dev/null\nif [ $? -eq 0 ]; then STATUS=1; else STATUS=0; fi\naws cloudwatch put-metric-data --namespace \"$NAMESPACE\" --metric-name \"$METRIC_NAME\" --value \"$STATUS\" --dimensions Host=$NLB_HOST,Port=$PORT\necho \"NLB 443 check: $STATUS\"\nEOF\nchmod +x /opt/monitor/nlb_port_check.sh\n(crontab -l 2>/dev/null; echo \"*/5 * * * * /opt/monitor/nlb_port_check.sh\") | crontab -\naws s3 cp s3://",
+        {
+         "Fn::ImportValue": "S3ScriptsStack:ExportsOutputRefScriptsBucket40FEB4B16919E627"
+        },
+        "/scripts/nlb_check.sh /opt/scripts/nlb_check.sh\nchmod +x /opt/scripts/nlb_check.sh\n(crontab -l 2>/dev/null; echo \"*/5 * * * * /opt/scripts/nlb_check.sh\") | crontab -"
+       ]
+      ]
+     }
+    }
+   },
+   "DependsOn": [
+    "Ec2Role2FD9A272"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "Ec2Stack/AppEc2/Resource"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/7VRy04DMQz8FnJEaaAVXHorIKE9IKqWW1Uh13GLIessebSqVvvvaF9SOXDklGQ8Y48nMzOb3pvbKzjFCdqvieOdqdcJ8EvDKb7XhDNTrwlz4HR+Dj5Xm1odK1Rzda20Auf8aeHca047n8WqeQqZtLIUMXCV2EvHbHStwNpCDoFiXGVHar6pFYIU4lioR3otehHCVhqHKVn4O1Nhx1aNVtdq22z1415+edOFxASC9MvkscJ13gmlqOa1iuN10xXbRlrxoHs7VzSoSsAPFipKOIxQvJw1YMG7sZwjhSdIMDwtJWBH9sULJx9YDv2Gve/RaaMZSlOvvGtNQ4y5JPtwbp1WgQW5ArdA9FnSmHnHaQULvAj4r8xfQOBAdukd47lLvbxEFmFgb/+d3+3d+r7cfxn8nh01jV5R9Dkgtf/SUZcQoKREodHiLZnPeHOc3Znp1EyvPiPzJGRJXJJZ9ecPg508c8wCAAA="
+   },
+   "Metadata": {
+    "aws:cdk:path": "Ec2Stack/CDKMetadata/Default"
+   }
+  }
+ },
+ "Parameters": {
+  "SsmParameterValueawsserviceamiamazonlinuxlatestal2023amikernel61x8664C96584B6F00A464EAD1953AFF4B05118Parameter": {
+   "Type": "AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>",
+   "Default": "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-6.1-x86_64"
+  },
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Outputs": {
+  "ExportsOutputFnGetAttEc2SgF43886FEGroupIdBF85ED3A": {
+   "Value": {
+    "Fn::GetAtt": [
+     "Ec2SgF43886FE",
+     "GroupId"
+    ]
+   },
+   "Export": {
+    "Name": "Ec2Stack:ExportsOutputFnGetAttEc2SgF43886FEGroupIdBF85ED3A"
+   }
+  },
+  "ExportsOutputRefAppEc2D23E97CACD8A5CF2": {
+   "Value": {
+    "Ref": "AppEc2D23E97CA"
+   },
+   "Export": {
+    "Name": "Ec2Stack:ExportsOutputRefAppEc2D23E97CACD8A5CF2"
+   }
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}

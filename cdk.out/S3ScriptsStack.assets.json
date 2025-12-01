@@ -1,0 +1,81 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6": {
+      "displayName": "S3ScriptsStack/Custom::S3AutoDeleteObjectsCustomResourceProvider Code",
+      "source": {
+        "path": "asset.faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "590184006612-ap-northeast-1-716e2e8e": {
+          "bucketName": "cdk-hnb659fds-assets-590184006612-ap-northeast-1",
+          "objectKey": "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6.zip",
+          "region": "ap-northeast-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::590184006612:role/cdk-hnb659fds-file-publishing-role-590184006612-ap-northeast-1"
+        }
+      }
+    },
+    "c49d356cac773d491c5f7ac148995a1181498a8e289429f8612a7f7e3814f535": {
+      "displayName": "DeployScripts/AwsCliLayer/Code",
+      "source": {
+        "path": "asset.c49d356cac773d491c5f7ac148995a1181498a8e289429f8612a7f7e3814f535.zip",
+        "packaging": "file"
+      },
+      "destinations": {
+        "590184006612-ap-northeast-1-a483af45": {
+          "bucketName": "cdk-hnb659fds-assets-590184006612-ap-northeast-1",
+          "objectKey": "c49d356cac773d491c5f7ac148995a1181498a8e289429f8612a7f7e3814f535.zip",
+          "region": "ap-northeast-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::590184006612:role/cdk-hnb659fds-file-publishing-role-590184006612-ap-northeast-1"
+        }
+      }
+    },
+    "3423a042b818e31c1e34a19d6689ab2e5f9b70fcbe9e71df66f241b20a200bd9": {
+      "displayName": "Custom::CDKBucketDeployment8693BB64968944B69AAFB0CC9EB8756C/Code",
+      "source": {
+        "path": "asset.3423a042b818e31c1e34a19d6689ab2e5f9b70fcbe9e71df66f241b20a200bd9",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "590184006612-ap-northeast-1-483fcc3a": {
+          "bucketName": "cdk-hnb659fds-assets-590184006612-ap-northeast-1",
+          "objectKey": "3423a042b818e31c1e34a19d6689ab2e5f9b70fcbe9e71df66f241b20a200bd9.zip",
+          "region": "ap-northeast-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::590184006612:role/cdk-hnb659fds-file-publishing-role-590184006612-ap-northeast-1"
+        }
+      }
+    },
+    "6634609974cc8fd61103f830a30e2240bc1abb7d082f2d550df3a8f143456cba": {
+      "displayName": "DeployScripts/Asset1",
+      "source": {
+        "path": "asset.6634609974cc8fd61103f830a30e2240bc1abb7d082f2d550df3a8f143456cba",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "590184006612-ap-northeast-1-c34006d9": {
+          "bucketName": "cdk-hnb659fds-assets-590184006612-ap-northeast-1",
+          "objectKey": "6634609974cc8fd61103f830a30e2240bc1abb7d082f2d550df3a8f143456cba.zip",
+          "region": "ap-northeast-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::590184006612:role/cdk-hnb659fds-file-publishing-role-590184006612-ap-northeast-1"
+        }
+      }
+    },
+    "75f2aa095156018301f82cb73687fb99112cd81c75858f0a6bc2fecbd1a6e85b": {
+      "displayName": "S3ScriptsStack Template",
+      "source": {
+        "path": "S3ScriptsStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "590184006612-ap-northeast-1-e91ab885": {
+          "bucketName": "cdk-hnb659fds-assets-590184006612-ap-northeast-1",
+          "objectKey": "75f2aa095156018301f82cb73687fb99112cd81c75858f0a6bc2fecbd1a6e85b.json",
+          "region": "ap-northeast-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::590184006612:role/cdk-hnb659fds-file-publishing-role-590184006612-ap-northeast-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

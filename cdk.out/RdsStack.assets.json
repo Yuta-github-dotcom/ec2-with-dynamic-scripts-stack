@@ -1,0 +1,21 @@
+{
+  "version": "48.0.0",
+  "files": {
+    "f6b440097a80d05ef8ec709871e1ee1c3f8c4f5db76cb6e8fa8a3ac802bb1c03": {
+      "displayName": "RdsStack Template",
+      "source": {
+        "path": "RdsStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "590184006612-ap-northeast-1-cc35e55f": {
+          "bucketName": "cdk-hnb659fds-assets-590184006612-ap-northeast-1",
+          "objectKey": "f6b440097a80d05ef8ec709871e1ee1c3f8c4f5db76cb6e8fa8a3ac802bb1c03.json",
+          "region": "ap-northeast-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::590184006612:role/cdk-hnb659fds-file-publishing-role-590184006612-ap-northeast-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}
