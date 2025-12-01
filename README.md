@@ -72,23 +72,23 @@ CDKコードの仕様
 
 - **aws-cdk-lib**
 
-- **constructs
+- **constructs**
 
-- **スタック間依存関係:
+- **スタック間依存関係:**
 
-- **NetworkStack → RdsStack, Ec2Stack, NlbStack
+- **NetworkStack → RdsStack, Ec2Stack, NlbStack**
 
-- **RdsStack → SSMにエンドポイント保存
+- **RdsStack → SSMにエンドポイント保存**
 
-- **NlbStack → SSMにDNS保存
+- **NlbStack → SSMにDNS保存**
 
-- **Ec2Stack → SSMからRDS/NLB情報取得
+- **Ec2Stack → SSMからRDS/NLB情報取得**
 
-- **MonitoringStack → CloudWatchアラーム作成
+- **MonitoringStack → CloudWatchアラーム作成**
 
-- **IAMロール: EC2にCloudWatch/S3/SSM読み取り権限を付与
+- **IAMロール: EC2にCloudWatch/S3/SSM読み取り権限を付与**
 
-- **セキュリティグループ:
+- **セキュリティグループ:**
   - EC2 → RDS 5432許可
   - NLB → EC2 443許可
 
